@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Henry Harvin — Organization Hierarchy</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg-2: #0f1630;
+    --panel: rgba(255, 255, 255, 0.06);
+    --panel-solid: #141c38;
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #eef2ff;
+    --muted: #9aa6c8;
+    --ceo: #f5b301;
+    --cfo: #ff6b6b;
+    --shadow: 0 12px 40px rgba(0,0,0,0.45);
+    --line: rgba(150,170,255,0.35);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 800px at 15% -10%, #1a2350 0%, transparent 55%),
+      radial-gradient(1000px 700px at 100% 0%, #2a1550 0%, transparent 50%),
+      linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: linear-gradient(180deg, rgba(11,16,32,0.92), rgba(11,16,32,0.55));
+    border-bottom: 1px solid var(--border);
+  }
+  .bar { max-width: 1600px; margin: 0 auto; padding: 16px 26px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: linear-gradient(135deg, #7c5cff, #22c1c3);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 17px; letter-spacing: 0.5px; color: #fff;
+    box-shadow: 0 8px 24px rgba(124,92,255,0.45);
+  }
+  .brand h1 { font-size: 20px; letter-spacing: 0.3px; }
+  .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .controls { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+  .search {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 9px 14px; border-radius: 12px; min-width: 240px;
+  }
+  .search input { background: transparent; border: none; outline: none; color: var(--text); font-size: 14px; width: 100%; }
+  .search input::placeholder { color: var(--muted); }
+  .btn {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 15px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .btn:hover { background: rgba(124,92,255,0.25); border-color: #7c5cff; transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(135deg, #7c5cff, #5b8def); border: none; }
+
+  /* ---------- Stats ---------- */
+  .stats { max-width: 1600px; margin: 22px auto 6px; padding: 0 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; position: relative; overflow: hidden; }
+  .stat::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent, rgba(124,92,255,0.12)); pointer-events: none; }
+  .stat .num { font-size: 30px; font-weight: 800; }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; letter-spacing: 0.4px; text-transform: uppercase; }
+  .stat .ico { position: absolute; right: 16px; top: 16px; font-size: 24px; opacity: 0.55; }
+
+  /* ---------- Leadership band ---------- */
+  .section-head { max-width: 1600px; margin: 26px auto 4px; padding: 0 26px; display: flex; align-items: center; gap: 12px; }
+  .section-head h2 { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .section-head .rule { flex: 1; height: 1px; background: var(--border); }
+
+  .leadership { display: flex; justify-content: center; align-items: stretch; gap: 0; margin: 10px auto 0; position: relative; }
+  .lead-card {
+    width: 260px; background: var(--panel-solid); border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px 18px; text-align: center; box-shadow: var(--shadow);
+    position: relative; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .lead-card:hover { transform: translateY(-5px); box-shadow: 0 20px 55px rgba(0,0,0,0.6); }
+  .lead-card .rankbar { position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 18px 18px 0 0; }
+  .lead-card .avatar { width: 72px; height: 72px; border-radius: 22px; margin: 8px auto 12px; display: grid; place-items: center; font-weight: 800; font-size: 26px; color: #0b1020; }
+  .lead-card .name { font-size: 18px; font-weight: 800; }
+  .lead-card .role { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .lead-card .tag { display: inline-block; margin-top: 10px; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding: 4px 11px; border-radius: 20px; }
+  .equal-link { width: 90px; display: grid; place-items: center; position: relative; }
+  .equal-link .eq { font-size: 12px; font-weight: 800; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 5px 12px; border-radius: 20px; letter-spacing: 1px; z-index: 2; }
+  .equal-link::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--line); }
+
+  /* bus line from leadership down to departments */
+  .bus { max-width: 1600px; margin: 0 auto; height: 40px; position: relative; }
+  .bus::before { content: ""; position: absolute; top: 0; left: 50%; height: 40px; border-left: 2px solid var(--line); }
+
+  /* ---------- Department grid ---------- */
+  .dept-grid { max-width: 1600px; margin: 6px auto 60px; padding: 0 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  .dept {
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.30); display: flex; flex-direction: column;
+  }
+  .dept-head {
+    display: flex; align-items: center; gap: 11px; padding: 14px 16px;
+    border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+    background: rgba(255,255,255,0.03);
+  }
+  .dept-head .d-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; flex: 0 0 auto; }
+  .dept-head .d-name { font-size: 14px; font-weight: 800; letter-spacing: .3px; }
+  .dept-head .d-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .dept-head .d-count { margin-left: auto; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px; color: #0b1020; }
+  .dept-head .chev { margin-left: 8px; color: var(--muted); transition: transform .2s ease; font-size: 12px; }
+  .dept.collapsed .chev { transform: rotate(-90deg); }
+
+  .dept-body { padding: 16px 16px 18px; }
+  /* manager card */
+  .mgr {
+    display: flex; align-items: center; gap: 12px; padding: 12px 13px; border-radius: 13px;
+    background: var(--panel-solid); border: 1px solid var(--border); cursor: pointer;
+    position: relative; transition: transform .15s ease, border-color .15s ease;
+  }
+  .mgr:hover { transform: translateY(-2px); }
+  .mgr .rankbar { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 13px 0 0 13px; }
+  .mgr .avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #0b1020; flex: 0 0 auto; margin-left: 4px; }
+  .mgr .name { font-size: 14px; font-weight: 800; }
+  .mgr .role { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .mgr .mgr-tag { margin-left: auto; font-size: 9.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; padding: 3px 8px; border-radius: 20px; color:#0b1020; }
+
+  /* team spine + members */
+  .team { margin: 6px 0 0 26px; padding-top: 4px; position: relative; }
+  .team::before { content: ""; position: absolute; left: 0; top: -6px; bottom: 14px; border-left: 2px solid var(--line); }
+  .member {
+    display: flex; align-items: center; gap: 10px; padding: 8px 11px; margin-top: 10px; margin-left: 18px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 11px; cursor: pointer;
+    position: relative; transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .member::before { content: ""; position: absolute; left: -18px; top: 50%; width: 18px; border-top: 2px solid var(--line); }
+  .member:hover { transform: translateX(3px); background: rgba(124,92,255,0.16); border-color: #7c5cff; }
+  .member .mini { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #0b1020; flex: 0 0 auto; }
+  .member .name { font-size: 12.5px; font-weight: 700; }
+  .member .role { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .dept.collapsed .team { display: none; }
+
+  /* search states */
+  .dim { opacity: 0.22; filter: grayscale(0.6); }
+  .match-hl { box-shadow: 0 0 0 2px var(--ceo); }
+
+  /* ---------- Drawer ---------- */
+  .drawer-back { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 100; }
+  .drawer-back.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: 390px; max-width: 92vw; background: #131a34; border-left: 1px solid var(--border); transform: translateX(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); z-index: 101; padding: 26px; overflow-y: auto; box-shadow: -20px 0 60px rgba(0,0,0,0.5); }
+  .drawer.open { transform: translateX(0); }
+  .drawer .close { position: absolute; top: 18px; right: 20px; font-size: 22px; cursor: pointer; color: var(--muted); }
+  .drawer .close:hover { color: var(--text); }
+  .drawer .big-avatar { width: 92px; height: 92px; border-radius: 26px; margin: 12px auto 16px; display: grid; place-items: center; font-size: 34px; font-weight: 800; color: #0b1020; }
+  .drawer h2 { text-align: center; font-size: 22px; }
+  .drawer .sub { text-align: center; color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .drawer .kv { display: flex; justify-content: space-between; padding: 13px 2px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .drawer .kv span:first-child { color: var(--muted); }
+  .drawer .kv span:last-child { font-weight: 600; text-align: right; }
+  .drawer .stitle { margin: 22px 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .report-pill { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; cursor: pointer; }
+  .report-pill:hover { border-color: #7c5cff; }
+  .report-pill .mini { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #0b1020; flex: 0 0 auto; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 26px; border-top: 1px solid var(--border); }
+  ::-webkit-scrollbar { height: 12px; width: 12px; }
+  ::-webkit-scrollbar-thumb { background: rgba(124,92,255,0.5); border-radius: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ---------- Print / Export to PDF ---------- */
+  @media print {
+    @page { size: A3 landscape; margin: 12mm; }
+    body {
+      background: #fff !important;
+      color: #10152a !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    header, footer, .controls, .drawer, .drawer-back, .chev { display: none !important; }
+    .stats { margin-top: 0; }
+    .stat, .dept, .dept-head, .mgr, .member, .lead-card, .search, .stat::before { break-inside: avoid; }
+    .stat, .lead-card, .mgr, .member, .dept { box-shadow: none !important; }
+    .stat { background: #f2f4fb !important; border-color: #d9deef !important; }
+    .stat .num, .brand h1, .section-head h2, .lead-card .name, .mgr .name, .member .name, .d-name { color: #10152a !important; }
+    .stat .lbl, .lead-card .role, .mgr .role, .member .role, .d-sub, .section-head h2 { color: #55608a !important; }
+    .dept, .dept-head, .mgr, .member, .lead-card { background: #fff !important; border-color: #d3d9ee !important; }
+    .team::before, .member::before, .bus::before, .equal-link::before { border-color: #b9c1e0 !important; }
+    .dept-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 12px !important; }
+    .dept.collapsed .team { display: block !important; }  /* force everything visible in PDF */
+    .print-title { display: block !important; }
+  }
+  .print-title { display: none; text-align: center; padding: 6px 26px 0; }
+  .print-title h1 { font-size: 22px; } .print-title p { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <div class="logo">HH</div>
+      <div>
+        <h1>Henry Harvin</h1>
+        <p>Organizational Hierarchy &middot; FY 2026</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="search"><span>🔍</span><input id="search" type="text" placeholder="Search name, role or department..." /></div>
+      <button class="btn" id="expandAll">⊕ Expand all</button>
+      <button class="btn" id="collapseAll">⊖ Collapse all</button>
+      <button class="btn primary" id="printBtn">⤓ Export PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="print-title">
+  <h1>Henry Harvin — Organization Hierarchy</h1>
+  <p>FY 2026 &middot; Executive Leadership &amp; 25 Departments</p>
+</div>
+
+<section class="stats" id="stats"></section>
+
+<div class="section-head"><h2>Executive Leadership</h2><div class="rule"></div></div>
+<div class="leadership" id="leadership"></div>
+<div class="bus"></div>
+
+<div class="section-head"><h2>Departments &middot; 25 Teams</h2><div class="rule"></div></div>
+<div class="dept-grid" id="deptGrid"></div>
+
+<footer>Henry Harvin &copy; 2026 &middot; Interactive Org Chart &middot; Click any person for a full profile</footer>
+
+<div class="drawer-back" id="drawerBack"></div>
+<aside class="drawer" id="drawer"><div class="close" id="drawerClose">✕</div><div id="drawerBody"></div></aside>
+
+<script>
+/* ============================================================
+   Data — 2 equal leaders (CEO + CFO) + 25 departments,
+   each department has a manager and a team.
+   ============================================================ */
+
+// Department definitions: [name, emoji, team-role word, team size]
+const DEPT_DEFS = [
+  ["Academics", "🎓", "Academic", 5],
+  ["Course Delivery", "📚", "Training", 5],
+  ["Curriculum Design", "📝", "Curriculum", 4],
+  ["Admissions & Counseling", "🎯", "Counseling", 5],
+  ["Sales", "💼", "Sales", 5],
+  ["Corporate / B2B", "🏢", "Account", 4],
+  ["Marketing", "📣", "Marketing", 5],
+  ["Digital Marketing", "🌐", "Digital", 5],
+  ["SEO & Growth", "📈", "Growth", 4],
+  ["Content", "✍️", "Content", 4],
+  ["Social Media", "📱", "Social", 3],
+  ["Technology", "💻", "Engineering", 5],
+  ["Product", "🧩", "Product", 4],
+  ["Design & UX", "🎨", "Design", 4],
+  ["IT & Infrastructure", "🖧", "IT", 3],
+  ["Data & Analytics", "📊", "Data", 4],
+  ["Student Success", "🌟", "Success", 5],
+  ["Customer Support", "🎧", "Support", 5],
+  ["Placement & Careers", "🧭", "Placement", 4],
+  ["Human Resources", "👥", "HR", 4],
+  ["Recruitment", "🔎", "Talent", 3],
+  ["Learning & Dev", "🧠", "L&D", 3],
+  ["Finance", "💰", "Finance", 4],
+  ["Operations", "⚙️", "Operations", 4],
+  ["Quality Assurance", "✅", "Quality", 3],
+];
+
+// name pools -> guaranteed-unique combinations
+const FIRST = ["Aarav","Priya","Rohan","Neha","Vikram","Ananya","Karan","Isha","Arjun","Meera",
+  "Rahul","Sneha","Aditya","Pooja","Nikhil","Divya","Sameer","Ritu","Manish","Kavya",
+  "Varun","Shreya","Amit","Tanvi","Rajesh","Anjali","Deepak","Simran","Harsh","Nisha",
+  "Suresh","Payal","Gaurav","Riya","Vivek","Aisha","Naveen","Sanya","Kunal","Trisha",
+  "Daniel","Sophia","Marcus","Elena","Omar","Grace","Leo","Maya","Ethan","Zara"];
+const LAST = ["Sharma","Verma","Nair","Reddy","Iyer","Gupta","Malhotra","Kapoor","Bose","Joshi",
+  "Menon","Rao","Chopra","Sethi","Bhat","Khanna","Desai","Pillai","Sinha","Kaur",
+  "Ahuja","Mehta","Patel","Das","Chauhan","Bansal"];
+
+let ni = 0;
+const usedNames = new Set();
+function nextName(){
+  let n, a = ni, b = ni;
+  do {
+    n = FIRST[a % FIRST.length] + " " + LAST[b % LAST.length];
+    a += 1; b += 3;
+  } while (usedNames.has(n));
+  usedNames.add(n);
+  ni += 1;
+  return n;
+}
+
+const CITIES = ["Noida HQ","Delhi","Bengaluru","Mumbai","Hyderabad","Chennai","Pune","Remote","Gurugram","Kolkata","London","Dubai"];
+const YEARS = ["2016","2017","2018","2019","2020","2021","2022","2023"];
+const TEAM_ROLE_SUFFIX = ["Lead","Executive","Associate","Specialist","Analyst"];
+
+function emailFor(name){ return name.toLowerCase().replace(/[^a-z ]/g,"").split(" ").join(".") + "@henryharvin.com"; }
+function initials(name){ return name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase(); }
+function deptColor(i){ return `hsl(${Math.round(i*360/DEPT_DEFS.length)}, 62%, 62%)`; }
+
+let idc = 1;
+const byId = {};
+function person(o){ o.id = idc++; byId[o.id] = o; return o; }
+
+// ----- Leadership (equal) -----
+const CEO = person({ name:"Rajesh Malhotra", role:"Chief Executive Officer", kind:"CEO",
+  dept:"Executive Office", email:"rajesh.malhotra@henryharvin.com", location:"Noida HQ", since:"2013", color:"var(--ceo)" });
+const CFO = person({ name:"Sophia Menon", role:"Chief Financial Officer", kind:"CFO",
+  dept:"Executive Office", email:"sophia.menon@henryharvin.com", location:"Noida HQ", since:"2014", color:"var(--cfo)" });
+usedNames.add(CEO.name); usedNames.add(CFO.name);
+
+// ----- Departments -----
+let cityI = 0, yearI = 0;
+const DEPARTMENTS = DEPT_DEFS.map(([name, emoji, word, size], i) => {
+  const color = deptColor(i);
+  const manager = person({
+    name: nextName(), role: `${name} Manager`, kind:"MANAGER", dept:name, color,
+    email:"", location: CITIES[cityI++ % CITIES.length], since: YEARS[yearI++ % YEARS.length]
+  });
+  manager.email = emailFor(manager.name);
+  manager.managerId = null; // reports to leadership
+  const team = [];
+  for (let t = 0; t < size; t++){
+    const m = person({
+      name: nextName(), role: `${word} ${TEAM_ROLE_SUFFIX[t % TEAM_ROLE_SUFFIX.length]}`,
+      kind:"TEAM", dept:name, color,
+      email:"", location: CITIES[cityI++ % CITIES.length], since: YEARS[(yearI++ +2) % YEARS.length],
+      managerId: manager.id
+    });
+    m.email = emailFor(m.name);
+    team.push(m);
+  }
+  manager.teamIds = team.map(x=>x.id);
+  return { name, emoji, color, manager, team };
+});
+
+/* ============================================================
+   Render — stats
+   ============================================================ */
+const totalTeam = DEPARTMENTS.reduce((s,d)=>s+d.team.length,0);
+const totalPeople = 2 + DEPARTMENTS.length + totalTeam;
+const locs = new Set(Object.values(byId).map(p=>p.location));
+const statsData = [
+  { num: totalPeople, lbl:"Total People", ico:"👥" },
+  { num: DEPARTMENTS.length, lbl:"Departments", ico:"🏢" },
+  { num: 2, lbl:"Co-Leaders", ico:"⭐" },
+  { num: DEPARTMENTS.length, lbl:"Managers", ico:"🧭" },
+  { num: totalTeam, lbl:"Team Members", ico:"🧑‍💻" },
+  { num: locs.size, lbl:"Locations", ico:"🌍" },
+];
+document.getElementById("stats").innerHTML = statsData.map(s=>`
+  <div class="stat"><div class="ico">${s.ico}</div><div class="num">${s.num}</div><div class="lbl">${s.lbl}</div></div>`).join("");
+
+/* ============================================================
+   Render — leadership
+   ============================================================ */
+function leadCard(p){
+  return `<div class="lead-card" data-id="${p.id}">
+    <div class="rankbar" style="background:${p.color}"></div>
+    <div class="avatar" style="background:${p.color}">${initials(p.name)}</div>
+    <div class="name">${p.name}</div>
+    <div class="role">${p.role}</div>
+    <span class="tag" style="background:${p.color};color:#0b1020">${p.kind}</span>
+  </div>`;
+}
+document.getElementById("leadership").innerHTML =
+  leadCard(CEO) + `<div class="equal-link"><span class="eq">EQUAL</span></div>` + leadCard(CFO);
+
+/* ============================================================
+   Render — departments
+   ============================================================ */
+document.getElementById("deptGrid").innerHTML = DEPARTMENTS.map(d=>{
+  const total = d.team.length + 1;
+  const members = d.team.map(m=>`
+    <div class="member person" data-id="${m.id}">
+      <div class="mini" style="background:${d.color}">${initials(m.name)}</div>
+      <div><div class="name">${m.name}</div><div class="role">${m.role}</div></div>
+    </div>`).join("");
+  return `<div class="dept" data-dept="${d.name.toLowerCase()}">
+    <div class="dept-head" role="button">
+      <div class="d-ico" style="background:${d.color}33">${d.emoji}</div>
+      <div><div class="d-name">${d.name}</div><div class="d-sub">${d.team.length} team members</div></div>
+      <div class="d-count" style="background:${d.color}">${total}</div>
+      <div class="chev">▼</div>
+    </div>
+    <div class="dept-body">
+      <div class="mgr person" data-id="${d.manager.id}">
+        <div class="rankbar" style="background:${d.color}"></div>
+        <div class="avatar" style="background:${d.color}">${initials(d.manager.name)}</div>
+        <div><div class="name">${d.manager.name}</div><div class="role">${d.manager.role}</div></div>
+        <span class="mgr-tag" style="background:${d.color}">Manager</span>
+      </div>
+      <div class="team">${members}</div>
+    </div>
+  </div>`;
+}).join("");
+
+/* ============================================================
+   Interactions
+   ============================================================ */
+// collapse/expand a department
+document.querySelectorAll(".dept-head").forEach(h=>{
+  h.addEventListener("click", ()=> h.parentElement.classList.toggle("collapsed"));
+});
+document.getElementById("expandAll").addEventListener("click", ()=>
+  document.querySelectorAll(".dept").forEach(d=>d.classList.remove("collapsed")));
+document.getElementById("collapseAll").addEventListener("click", ()=>
+  document.querySelectorAll(".dept").forEach(d=>d.classList.add("collapsed")));
+
+// Export to PDF: expand everything, clear search, then open the print dialog
+document.getElementById("printBtn").addEventListener("click", ()=>{
+  document.querySelectorAll(".dept").forEach(d=>d.classList.remove("collapsed","dim"));
+  document.querySelectorAll(".person, .lead-card").forEach(el=>el.classList.remove("dim","match-hl"));
+  search.value = "";
+  closeDrawer();
+  window.print();
+});
+
+// open drawer on any person (leaders, managers, members)
+document.body.addEventListener("click", (e)=>{
+  const el = e.target.closest("[data-id]");
+  if(el && el.dataset.id){ openDrawer(+el.dataset.id); }
+});
+
+/* ---------- Drawer ---------- */
+const drawer = document.getElementById("drawer");
+const drawerBack = document.getElementById("drawerBack");
+const drawerBody = document.getElementById("drawerBody");
+
+function resolveColor(p){
+  if(p.color === "var(--ceo)") return getComputedStyle(document.documentElement).getPropertyValue("--ceo").trim();
+  if(p.color === "var(--cfo)") return getComputedStyle(document.documentElement).getPropertyValue("--cfo").trim();
+  return p.color;
+}
+function miniPill(p){
+  const c = resolveColor(p);
+  return `<div class="report-pill" data-id="${p.id}">
+    <div class="mini" style="background:${c}">${initials(p.name)}</div>
+    <div><div style="font-weight:700">${p.name}</div><div style="color:var(--muted);font-size:11px">${p.role}</div></div>
+  </div>`;
+}
+function openDrawer(id){
+  const p = byId[id];
+  const c = resolveColor(p);
+  let reportsToHtml, directs = [], directsLabel = "";
+  if(p.kind === "CEO" || p.kind === "CFO"){
+    reportsToHtml = `<div class="report-pill">— Board of Directors —</div>`;
+    directs = DEPARTMENTS.map(d=>d.manager);
+    directsLabel = `Department Managers (${directs.length})`;
+  } else if(p.kind === "MANAGER"){
+    reportsToHtml = miniPill(CEO) + miniPill(CFO);
+    directs = (p.teamIds||[]).map(i=>byId[i]);
+    directsLabel = `Team Members (${directs.length})`;
+  } else {
+    reportsToHtml = miniPill(byId[p.managerId]);
+    directsLabel = `Direct reports (0)`;
+  }
+  drawerBody.innerHTML = `
+    <div class="big-avatar" style="background:${c}">${initials(p.name)}</div>
+    <h2>${p.name}</h2>
+    <div class="sub">${p.role}</div>
+    <div style="text-align:center;margin-top:12px">
+      <span class="mgr-tag" style="background:${c};color:#0b1020;font-size:11px;padding:4px 12px;border-radius:20px;font-weight:800">${p.dept}</span>
+    </div>
+    <div class="stitle">Details</div>
+    <div class="kv"><span>Level</span><span style="color:${c}">${p.kind}</span></div>
+    <div class="kv"><span>Email</span><span>${p.email}</span></div>
+    <div class="kv"><span>Location</span><span>${p.location}</span></div>
+    <div class="kv"><span>With company since</span><span>${p.since}</span></div>
+    <div class="stitle">Reports to</div>
+    ${reportsToHtml}
+    <div class="stitle">${directsLabel}</div>
+    ${directs.length ? directs.map(miniPill).join("") : '<div class="report-pill">No direct reports</div>'}
+  `;
+  drawer.classList.add("open"); drawerBack.classList.add("open");
+}
+function closeDrawer(){ drawer.classList.remove("open"); drawerBack.classList.remove("open"); }
+document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+drawerBack.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDrawer(); });
+
+/* ---------- Search ---------- */
+const search = document.getElementById("search");
+search.addEventListener("input", ()=>{
+  const q = search.value.trim().toLowerCase();
+  const people = document.querySelectorAll(".person, .lead-card");
+  if(!q){
+    people.forEach(el=>el.classList.remove("dim","match-hl"));
+    document.querySelectorAll(".dept").forEach(d=>d.classList.remove("dim"));
+    return;
+  }
+  document.querySelectorAll(".dept").forEach(d=>d.classList.remove("collapsed")); // reveal while searching
+  people.forEach(el=>{
+    const p = byId[+el.dataset.id];
+    const hit = (p.name+" "+p.role+" "+p.dept+" "+p.location).toLowerCase().includes(q);
+    el.classList.toggle("match-hl", hit);
+    el.classList.toggle("dim", !hit);
+  });
+  // dim whole department if nothing inside matches
+  document.querySelectorAll(".dept").forEach(d=>{
+    const anyHit = d.querySelector(".person.match-hl");
+    d.classList.toggle("dim", !anyHit);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d5efc"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <!-- connectors -->
+  <g stroke="#ffffff" stroke-width="6" opacity="0.9" fill="none">
+    <path d="M128 92 V116"/>
+    <path d="M72 176 V150 H184 V176"/>
+    <path d="M128 116 V150"/>
+  </g>
+  <!-- top node (CEO/CFO) -->
+  <rect x="98" y="56" width="60" height="40" rx="10" fill="#ffffff"/>
+  <!-- three child nodes -->
+  <rect x="46" y="176" width="52" height="40" rx="10" fill="#ffffff"/>
+  <rect x="102" y="176" width="52" height="40" rx="10" fill="#ffffff"/>
+  <rect x="158" y="176" width="52" height="40" rx="10" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Henry Harvin Org Chart
+Comment=Start (or open) the Henry Harvin organization chart app
+Exec=bash "/home/hh/Desktop/flow chart/launch-orgchart.sh"
+Icon=/home/hh/Desktop/flow chart/orgchart-icon.svg
+Terminal=false
+Categories=Office;Development;
+StartupNotify=true
