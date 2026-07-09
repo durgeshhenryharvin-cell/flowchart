@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Backup Org Chart
+Comment=Save a timestamped backup of the org chart database
+Exec=bash "/home/hh/Desktop/flow chart/backup-gui.sh"
+Icon=/home/hh/Desktop/flow chart/backup-icon.svg
+Terminal=false
+Categories=Utility;
+StartupNotify=true
